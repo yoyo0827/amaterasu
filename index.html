@@ -474,11 +474,11 @@
 
     @media (max-width: 720px) {
       .frame { inset: 8px; }
-      .site-nav { padding: 17px 27px; }
-      .nav-toggle { display: block; }
-      .nav-links { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: rgba(244,239,232,.98); }
-      .nav-links.is-open { display: flex; }
-      .nav-links a { font-size: .8rem; }
+      .site-nav { z-index: 100; padding: 0; mix-blend-mode: normal; } .site-nav.is-menu-open { opacity: 1; pointer-events: auto; }
+      .nav-toggle { position: fixed; z-index: 2; top: max(16px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(39,49,58,.22); color: var(--ink); background: var(--paper); font-size: 1.35rem; line-height: 1; }
+      .nav-links { position: fixed; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; margin: 0; padding: calc(80px + env(safe-area-inset-top)) 24px 32px; background: var(--paper); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s ease; }
+      .nav-links.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+      .nav-links a { font-size: .95rem; letter-spacing: .2em; }
       section { padding: 84px 20px; }
       .couple-grid, .venue-grid { grid-template-columns: 1fr; gap: 10px; }
       .couple-grid { gap: 18px; }
@@ -700,7 +700,7 @@
   </div>
 
   <header class="site-nav">
-    <button class="nav-toggle" id="navToggle" type="button" aria-label="開啟選單" aria-expanded="false">☰</button>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="navLinks">☰</button>
     <ul class="nav-links" id="navLinks">
       <li><a href="#story">我們</a></li>
       <li><a href="#venue">地點</a></li>
@@ -934,16 +934,16 @@
     const navLinks = $("#navLinks");
     navToggle.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("is-open");
-      navToggle.setAttribute("aria-expanded", String(isOpen));
-      navToggle.textContent = isOpen ? "×" : "☰";
+      navToggle.setAttribute("aria-expanded", String(isOpen)); navToggle.setAttribute("aria-label", isOpen ? "關閉選單" : "開啟選單");
+      navToggle.textContent = isOpen ? "×" : "☰"; siteNav.classList.toggle("is-menu-open", isOpen); document.body.classList.toggle("locked", isOpen);
     });
     $$(".nav-links a").forEach(link => link.addEventListener("click", () => {
       navLinks.classList.remove("is-open");
       navToggle.setAttribute("aria-expanded", "false");
-      navToggle.textContent = "☰";
+      navToggle.textContent = "☰"; navToggle.setAttribute("aria-label", "開啟選單"); siteNav.classList.remove("is-menu-open"); document.body.classList.remove("locked");
     }));
-    const siteNav = $(".site-nav");
-    const updateNavVisibility = () => siteNav.classList.toggle("is-visible", window.scrollY > window.innerHeight * .72);
+    const siteNav = $(".site-nav"); const closeMobileMenu = () => { navLinks.classList.remove("is-open"); navToggle.setAttribute("aria-expanded", "false"); navToggle.setAttribute("aria-label", "開啟選單"); navToggle.textContent = "☰"; siteNav.classList.remove("is-menu-open"); document.body.classList.remove("locked"); };
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && navLinks.classList.contains("is-open")) closeMobileMenu(); }); const updateNavVisibility = () => siteNav.classList.toggle("is-visible", navLinks.classList.contains("is-open") || window.scrollY > window.innerHeight * .72);
     window.addEventListener("scroll", updateNavVisibility, { passive: true });
     updateNavVisibility();
 
