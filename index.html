@@ -211,24 +211,6 @@
         var(--paper);
     }
     .hero-content { position: relative; z-index: 2; }
-    .hero-date {
-      position: relative;
-      position: relative; z-index: 8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      margin-bottom: 28px;
-      color: var(--blue);
-      font-family: var(--serif);
-      font-size: 1.05rem;
-      font-style: italic;
-      letter-spacing: .28em;
-      opacity: 0;
-      animation: rise .9s .2s var(--ease) forwards;
-    }
-    .hero-date::before,
-    .hero-date::after { content: ""; width: clamp(52px, 12vw, 120px); height: 1px; background: currentColor; opacity: .55; }
     .hero-title {
       margin: 0;
       color: var(--blue);
@@ -338,6 +320,7 @@
     .venue-address { margin: 0 0 24px; color: var(--muted); font-size: .9rem; }
     .venue-detail { margin: 0 0 20px; color: var(--muted); font-size: .83rem; line-height: 2; }
     .venue-detail strong { display: block; margin-top: 13px; color: var(--ink); font-weight: 400; letter-spacing: .08em; }
+    .transit-link { display: inline-block; margin-left: 6px; color: var(--blue-deep); text-underline-offset: 3px; }
     .outline-link { display: inline-block; margin-top: 12px; border: 1px solid var(--blue); padding: 10px 19px; color: var(--blue-deep); font-size: .68rem; letter-spacing: .2em; text-decoration: none; transition: color .3s, background .3s; }
     .outline-link:hover { background: var(--blue); color: var(--white); }
     .map-card { position: relative; min-height: 350px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(145deg, #d7dee2, #b1bdc4); }
@@ -433,6 +416,8 @@
     .choice input:checked + label { border-color: var(--blue); color: var(--white); background: var(--blue); }
     .choice input:focus-visible + label { outline: 2px solid var(--blue-deep); outline-offset: 2px; }
     .select-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .attendance-only { display: none; }
+    .attendance-only.is-visible { display: block; }
     .address-field { overflow: hidden; max-height: 0; margin: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: max-height .4s, opacity .4s, margin .4s, visibility .4s; }
     .address-field.is-visible { max-height: 180px; margin: 12px 0 24px; opacity: 1; visibility: visible; pointer-events: auto; }
     .field-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .72rem; line-height: 1.6; }
@@ -553,19 +538,49 @@
       z-index: 8;
       transform: translateY(-5vh);
     }
-    .hero-date {
-      position: relative;
-      z-index: 9;
-      top: -152px;
+    .hero-meta {
+      position: absolute;
+      z-index: 10;
+      bottom: clamp(30px, 6vh, 68px);
+      left: 50%;
       display: flex;
-      margin-bottom: 28px;
-      color: #647789;
-      font-family: var(--serif);
-      font-size: clamp(.85rem, 1.8vw, 1.15rem);
-      font-style: italic;
-      font-weight: 500;
-      letter-spacing: .3em;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: max-content;
+      max-width: calc(100% - 36px);
+      padding: 16px 22px;
+      border: 1px solid rgba(39,49,58,.18);
+      color: var(--ink);
+      background: rgba(244,239,232,.9);
+      box-shadow: 0 10px 32px rgba(39,49,58,.14);
+      text-align: center;
+      transform: translateX(-50%);
+      backdrop-filter: blur(8px);
     }
+    .hero-date {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--tc);
+      font-size: clamp(.9rem, 1.5vw, 1.05rem);
+      letter-spacing: .08em;
+      line-height: 1.5;
+    }
+    .hero-rsvp-link {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 24px;
+      color: var(--white);
+      background: var(--blue-deep);
+      font-size: .72rem;
+      letter-spacing: .18em;
+      text-decoration: none;
+      transition: background .25s ease, transform .25s ease;
+    }
+    .hero-rsvp-link:hover { background: var(--ink); transform: translateY(-2px); }
+    .hero-rsvp-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     .hero-subtitle, .scroll-cue { display: none; }
     .hero-title {
       transform: translateY(-39vh);
@@ -625,7 +640,9 @@
     @media (max-width: 720px) {
       .hero { padding-inline: 15px; background-position: center 42%; }
       .hero-content { transform: translateY(-10vh); }
-      .hero-date { margin-bottom: 22px; letter-spacing: .2em; }
+      .hero-meta { bottom: 26px; gap: 11px; padding: 13px 14px; }
+      .hero-date { font-size: .86rem; letter-spacing: .04em; }
+      .hero-rsvp-link { min-height: 42px; padding: 10px 20px; }
       .hero-title {
         transform: translateY(-9vh);
         font-size: clamp(2rem, 7.5vw, 3.6rem);
@@ -713,7 +730,6 @@
   <main>
     <section class="hero" id="top">
       <div class="hero-content">
-        <div class="hero-date">2027 <span>·</span> 0320</div>
         <h2 class="hero-title" aria-label="We are getting married">
           <span style="--delay:.35s">We are</span>
           <span style="--delay:.65s">getting</span>
@@ -723,6 +739,10 @@
       <div class="bow" aria-hidden="true">
         <img class="bow-image-piece bow-image-left" src="ribbon-bow.png" alt="" />
         <img class="bow-image-piece bow-image-right" src="ribbon-bow.png" alt="" />
+      </div>
+      <div class="hero-meta">
+        <p class="hero-date"><time datetime="2027-03-20">2027.03.20（六）</time>｜台南・午宴</p>
+        <a class="hero-rsvp-link" href="#rsvp">填寫出席回覆</a>
       </div>
       <div class="scroll-cue" aria-hidden="true"><span>scroll</span><i></i></div>
     </section>
@@ -776,7 +796,7 @@
               <strong>自行開車</strong>
               由台南市區沿安平路往安平區方向行駛，於城平路口轉入即可抵達，現場備有停車場。
               <strong>大眾運輸</strong>
-              搭乘台南市公車至安平區站下車，步行或搭計程車約 5 分鐘。
+              搭乘臺南市公車 19 路至「古運河（福爾摩沙遊艇酒店）」站下車，步行約 14 分鐘（約 1 公里）。<a class="transit-link" href="https://busmap.tainan.gov.tw/ebus/pathInfo.jsp?locale=zh_TW&amp;pathId=10019" target="_blank" rel="noopener">查看 19 路時刻表與站牌</a>；班次請以臺南市公車即時動態為準。
             </div>
             <a class="outline-link" href="https://maps.google.com/?q=臺南市安平區金城里城平路1號" target="_blank" rel="noopener">開啟 Google Maps →</a>
           </div>
@@ -847,7 +867,7 @@
           <h2 class="section-title">出席回覆</h2>
           <div class="rule"><i></i><span>✦</span><i></i></div>
         </div>
-        <p class="rsvp-note reveal">請於 <strong>2027 年 2 月 20 日</strong> 前完成回覆，讓我們為你準備最剛好的座位與餐點。謝謝你願意來到我們的重要日子。</p>
+        <p class="rsvp-note reveal">不論當天是否能出席，都請在 <strong>2027 年 2 月 20 日</strong> 前回覆，方便我們安排座位與餐點。謝謝你！</p>
 
         <form class="rsvp-form reveal" id="rsvpForm" action="https://docs.google.com/forms/d/e/1FAIpQLSeIyhm6-uqfvzfQV-Q-MwAjjD07-MJhRa3h5j4zuZwaIcqRjA/formResponse" method="post" target="rsvpResponse" accept-charset="UTF-8">
           <input type="hidden" name="entry.1639911003_sentinel" value="" />
@@ -864,8 +884,9 @@
           </fieldset>
 
           <div class="field">
-            <label class="field-label" for="guestName">與會人（請填本名；多人請用頓號分隔） <span aria-hidden="true">*</span></label>
-            <input class="input" id="guestName" name="entry.175674604" type="text" autocomplete="name" maxlength="120" required />
+            <label class="field-label" for="guestName">你的姓名 <span aria-hidden="true">*</span></label>
+            <input class="input" id="guestName" name="entry.175674604" type="text" autocomplete="name" maxlength="120" aria-describedby="guestNameHint" required />
+            <small class="field-hint" id="guestNameHint">請填寫你的姓名；選擇出席後會提示同行者填寫方式。</small>
           </div>
 
           <div class="field">
@@ -877,6 +898,16 @@
               <option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option><option value="9">9 位</option><option value="10">10 位</option>
             </select>
             <input type="hidden" id="guestCountEntry" name="entry.1323287344" value="" />
+          </div>
+
+          <div class="field attendance-only" id="vegetarianMealField" aria-hidden="true">
+            <label class="field-label" for="vegetarianMealCount">素食餐需求數量（沒有需求請填 0） <span aria-hidden="true">*</span></label>
+            <input class="input" id="vegetarianMealCount" name="entry.852602421" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" disabled />
+          </div>
+
+          <div class="field attendance-only" id="childSeatField" aria-hidden="true">
+            <label class="field-label" for="childSeatCount">兒童椅需求數量（沒有需求請填 0） <span aria-hidden="true">*</span></label>
+            <input class="input" id="childSeatCount" name="entry.1183378390" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" disabled />
           </div>
 
           <fieldset class="choice-fieldset">
@@ -1061,9 +1092,15 @@
     const rsvpFrame = $("iframe[name='rsvpResponse']");
     const rsvpSubmit = $("#rsvpSubmit");
     const rsvpMessage = $("#rsvpMessage");
+    const attendanceYes = $("#attendanceYes");
     const attendanceNo = $("#attendanceNo");
+    const guestNameHint = $("#guestNameHint");
     const guestCount = $("#guestCount");
     const guestCountEntry = $("#guestCountEntry");
+    const vegetarianMealField = $("#vegetarianMealField");
+    const vegetarianMealCount = $("#vegetarianMealCount");
+    const childSeatField = $("#childSeatField");
+    const childSeatCount = $("#childSeatCount");
     const paperInviteYes = $("#paperInviteYes");
     const addressField = $("#addressField");
     const guestAddress = $("#guestAddress");
@@ -1082,6 +1119,22 @@
         if (guestCount.value === "0") guestCount.value = "";
       }
     };
+    const syncAttendanceFields = () => {
+      syncAttendanceCount();
+      const isAttending = attendanceYes.checked;
+      [[vegetarianMealField, vegetarianMealCount], [childSeatField, childSeatCount]].forEach(([field, input]) => {
+        field.classList.toggle("is-visible", isAttending);
+        field.setAttribute("aria-hidden", String(!isAttending));
+        input.disabled = !isAttending;
+        input.required = isAttending;
+        if (!isAttending) input.value = "0";
+      });
+      guestNameHint.textContent = attendanceYes.checked
+        ? "出席時請填寫你的姓名；若有同行者，請一併填寫同行者姓名（多人請用頓號分隔）。"
+        : attendanceNo.checked
+          ? "請填寫你的姓名，方便我們辨識回覆。"
+          : "請填寫你的姓名；選擇出席後會提示同行者填寫方式。";
+    };
     const syncAddressField = () => {
       const needsPaperInvite = paperInviteYes.checked;
       addressField.classList.toggle("is-visible", needsPaperInvite);
@@ -1090,10 +1143,11 @@
       guestAddress.required = needsPaperInvite;
       if (!needsPaperInvite) guestAddress.value = "";
     };
-    $$("input[name='entry.1639911003']", rsvpForm).forEach(input => input.addEventListener("change", syncAttendanceCount));
+    $$("input[name='entry.1639911003']", rsvpForm).forEach(input => input.addEventListener("change", syncAttendanceFields));
     rsvpForm.addEventListener("change", event => {
       if (event.target.matches("input[name='entry.1617913882']")) syncAddressField();
     });
+    syncAttendanceFields();
     syncAddressField();
     rsvpForm.addEventListener("submit", () => {
       guestCountEntry.value = guestCount.value;
@@ -1114,7 +1168,7 @@
       window.clearTimeout(rsvpTimeout);
       rsvpSubmit.disabled = false;
       rsvpForm.reset();
-      syncAttendanceCount();
+      syncAttendanceFields();
       syncAddressField();
       showRsvpMessage("回覆已送出，謝謝你！", "success");
     });
