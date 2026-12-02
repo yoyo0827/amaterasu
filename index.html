@@ -606,8 +606,31 @@
       background: var(--blue-deep);
       box-shadow: 0 5px 16px rgba(39,49,58,.15);
       transform: translateY(-2px);
+    }    .hero-rsvp-link:hover::after { transform: translateX(3px); }
+    .hero-meta {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 16px 0;
+      backdrop-filter: none;
     }
-    .hero-rsvp-link:hover::after { transform: translateX(3px); }
+    .hero-rsvp-link {
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+      padding: 4px 0;
+      color: var(--blue-deep);
+      background: transparent;
+      box-shadow: none;
+      font-size: .9rem;
+      letter-spacing: .12em;
+    }
+    .hero-rsvp-link:hover {
+      color: var(--ink);
+      background: transparent;
+      box-shadow: none;
+      transform: translateY(-2px);
+    }
     .hero-subtitle, .scroll-cue { display: none; }
     .hero-title {
       transform: translateY(-39vh);
