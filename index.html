@@ -429,7 +429,7 @@
     .attendance-only { display: none; }
     .attendance-only.is-visible { display: block; }
     .address-field { overflow: hidden; max-height: 0; margin: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: max-height .4s, opacity .4s, margin .4s, visibility .4s; }
-    .address-field.is-visible { max-height: 180px; margin: 12px 0 24px; opacity: 1; visibility: visible; pointer-events: auto; }
+    .address-field.is-visible { max-height: 300px; margin: 12px 0 24px; opacity: 1; visibility: visible; pointer-events: auto; }
     .field-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .72rem; line-height: 1.6; }
     .submit-button { width: 100%; border: 1px solid var(--blue-deep); padding: 13px; color: var(--white); background: var(--blue-deep); cursor: pointer; font-size: .7rem; letter-spacing: .25em; transition: background .3s, color .3s; }
     .submit-button:hover:not(:disabled) { color: var(--blue-deep); background: transparent; }
@@ -991,8 +991,13 @@
           </fieldset>
 
           <div class="field address-field" id="addressField" aria-hidden="true">
-            <label class="field-label" for="guestAddress">紙本喜帖寄送地址 <span aria-hidden="true">*</span></label>
-            <input class="input" id="guestAddress" name="entry.2013797384" type="text" autocomplete="street-address" maxlength="250" disabled />
+            
+            <label class="field-label" for="guestPostalCode">郵遞區號 <span aria-hidden="true">*</span></label>
+            <input class="input" id="guestPostalCode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{3}([0-9]{3})?" maxlength="6" placeholder="例如 420" disabled />
+            <div style="height: 14px"></div>
+            <label class="field-label" for="guestAddress">詳細地址 <span aria-hidden="true">*</span></label>
+            <input class="input" id="guestAddress" type="text" autocomplete="street-address" maxlength="250" placeholder="例如 台中市..." disabled />
+            <input type="hidden" id="guestAddressEntry" name="entry.2013797384" value="" disabled />
             <small class="field-hint">選擇需要紙本喜帖時，請填寫完整收件地址。</small>
           </div>
 
@@ -1171,11 +1176,12 @@
     const guestCountEntry = $("#guestCountEntry");
     const vegetarianMealField = $("#vegetarianMealField");
     const vegetarianMealCount = $("#vegetarianMealCount");
-    const childSeatField = $("#childSeatField");
-    const childSeatCount = $("#childSeatCount");
+    const childSeatField = $("#childSeatField");    const childSeatCount = $("#childSeatCount");
     const paperInviteYes = $("#paperInviteYes");
     const addressField = $("#addressField");
+    const guestPostalCode = $("#guestPostalCode");
     const guestAddress = $("#guestAddress");
+    const guestAddressEntry = $("#guestAddressEntry");
     let rsvpPending = false;
     let rsvpTimeout;
     const showRsvpMessage = (message, kind) => {
@@ -1211,9 +1217,17 @@
       const needsPaperInvite = paperInviteYes.checked;
       addressField.classList.toggle("is-visible", needsPaperInvite);
       addressField.setAttribute("aria-hidden", String(!needsPaperInvite));
+      guestPostalCode.disabled = !needsPaperInvite;
+      guestPostalCode.required = needsPaperInvite;
       guestAddress.disabled = !needsPaperInvite;
       guestAddress.required = needsPaperInvite;
-      if (!needsPaperInvite) guestAddress.value = "";
+      guestAddressEntry.disabled = !needsPaperInvite;
+      guestAddress.required = needsPaperInvite;
+      if (!needsPaperInvite) {
+        guestPostalCode.value = "";
+        guestAddress.value = "";
+        guestAddressEntry.value = "";
+      }
     };
     $$("input[name='entry.1639911003']", rsvpForm).forEach(input => input.addEventListener("change", syncAttendanceFields));
     rsvpForm.addEventListener("change", event => {
@@ -1221,8 +1235,10 @@
     });
     syncAttendanceFields();
     syncAddressField();
-    rsvpForm.addEventListener("submit", () => {
-      guestCountEntry.value = guestCount.value;
+    rsvpForm.addEventListener("submit", () => {      guestCountEntry.value = guestCount.value;
+      if (paperInviteYes.checked) {
+        guestAddressEntry.value = `${guestPostalCode.value.trim()} ${guestAddress.value.trim()}`;
+      }
       rsvpPending = true;
       rsvpSubmit.disabled = true;
       showRsvpMessage("正在送出回覆…", "info");
